@@ -1,0 +1,53 @@
+export class BRUSHshape{
+    constructor(){
+        
+    }
+    get properties(){
+        throw new Error("getter for Properties is not defined");
+    }
+  
+}
+
+export class BRUSHrect extends BRUSHshape{
+    #properties;
+    constructor(width = 25,height = 25,x = 0,y = 0){
+        super();
+        this.#properties = {};
+        const pos = {x,y};
+        this.#properties = pos;
+        this.#properties["color"] = "CornflowerBlue";
+        this.#properties["width"] = width;
+        this.#properties["height"] = height;
+        this.#properties["name"] = "Rect";
+        if(width !== height){
+            console.error(`Invalid size, width and height must be equal, Got ${width} x ${height}`);
+        }
+    }
+    setSize(width = 10,height = 10){
+        this.#properties.width = width;
+        this.#properties.height = height
+    }
+    setPos(postion = {x:0,y:0}){
+        this.#properties.x = x;
+        this.#properties.y = y;
+    }
+    get properties(){
+        return this.#properties;
+    }
+}
+
+
+export class BRUSHtriangle extends BRUSHshape{
+    #properties;
+    constructor(points = [{x:10,y:10},{x:100,y:150},{x:200,y:10}]){
+        super();
+        this.#properties = {};
+        this.#properties["name"] = "Triangle";
+        this.#properties["points"] = points;
+        this.#properties["toFill"] = false;
+    }
+
+    get properties(){
+        return this.#properties;
+    }
+}
