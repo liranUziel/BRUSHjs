@@ -8,73 +8,83 @@ import { BRUSHrect, BRUSHshape } from "../Components/Bshapes.js";
  * BRUSHcanvas is the only component that interact with the canvas (id = "BRUSHcanvas"). all interaction with the canvas will go throgh this obeject.
  */
 class BRUSHcanvas{
-    #Canvas;
-    #Context;
-    #CanvasProperties;
-    constructor(config={}){
-        this.#CanvasProperties = {};
-        this.#Canvas = undefined;
-        this.#Context = undefined;
-    }
-    createCanvas(width = 600,height = 300){
-        const localCanvas = this.#fincCanvas();
+    static #Canvas = undefined;
+    static #Context = undefined;
+    static #CanvasProperties = {}; 
+
+    static createCanvas(width = 600,height = 300){
+        const localCanvas = BRUSHcanvas.#findCanvas();
         if(localCanvas !== undefined){
-            this.#updatePropeties(localCanvas,width,height);
+            BRUSHcanvas.#updatePropeties(localCanvas,width,height);
         }else{
             //we can create a new canvas
             const canvas = document.createElement("canvas");
-            this.#updatePropeties(canvas,width,height);
+            BRUSHcanvas.#updatePropeties(canvas,width,height);
             document.body.append(canvas);
         }
     }
-    clearCanvas(){
-        if(this.#Canvas !== undefined){
-            throw new Error('no canvas found');
+    static clearCanvas(){
+        if(BRUSHcanvas.#Canvas === undefined){
+            throw new Error('No canvas, use BRUSHcanvas.createCanvas()');
         }else{
-            this.#Context.clearRect(0,0,this.#CanvasProperties.width,this.#CanvasProperties.height);
+            BRUSHcanvas.#Context.clearRect(0,0,BRUSHcanvas.#CanvasProperties.width,BRUSHcanvas.#CanvasProperties.height);
         }
     }
-    drawShape(shape){
-        if(shape instanceof BRUSHshape){
-            
+    static drawShape(shape){
+        if(BRUSHcanvas.#Canvas === undefined){
+            throw new Error('No canvas, use BRUSHcanvas.createCanvas()');
+        }
+        if(shape instanceof BRUSHshape){  
             const prop = shape.properties;
             switch (prop.name) {
                 case "Rect":
-                    this.#Context.fillStyle = prop.color;
-                    this.#Context.fillRect(prop.x,prop.y,prop.width,prop.height);
+                    BRUSHcanvas.#Context.fillStyle = prop.color;
+                    BRUSHcanvas.#Context.fillRect(prop.x,prop.y,prop.width,prop.height);
                     break;
                 case "Triangle":
                     const points = shape.properties.points;
-                    if(!prop.toFill){
-                        for(let i = 0;i < points.length; i++){
-                            const begin = points[i];
-                            const end = (i + 1 === points.length)? points[0] : points[i + 1];
-                            this.#Context.beginPath();
-                            this.#Context.moveTo(begin.x,begin.y);
-                            this.#Context.lineTo(end.x,end.y)
-                            this.#Context.fillStyle = "red";
-                            this.#Context.stroke();
-                        }
-                        this.#Context.closePath();
-                    }
+                    BRUSHcanvas.#drawConectedPoints(points,prop.toFill);
                     console.info("TODO: implemnet triangle fill");
                     break;
-                default:
+                case "Circle":
+                    console.log(prop);
+                    BRUSHcanvas.#Context.beginPath();
+                    BRUSHcanvas.#Context.arc(prop.x, prop.y,prop.r, 0, 2 * Math.PI);
+                    BRUSHcanvas.#Context.stroke();
+                    console.info("TODO: implemnet circle fill");
                     break;
+                default:
+                    throw new Error(`Invalid shape named ${prop.name}`);
             }
+        }else{
+            throw new Error(`Invalid shape type [see: Bshapes.js]`);
+        }   
+    }
+    static #drawConectedPoints(points,toFill){
+        if(!toFill){
+            for(let i = 0;i < points.length; i++){
+                const begin = points[i];
+                const end = (i + 1 === points.length)? points[0] : points[i + 1];
+                BRUSHcanvas.#Context.beginPath();
+                BRUSHcanvas.#Context.moveTo(begin.x,begin.y);
+                BRUSHcanvas.#Context.lineTo(end.x,end.y)
+                BRUSHcanvas.#Context.fillStyle = "red";
+                BRUSHcanvas.#Context.stroke();
+            }
+            BRUSHcanvas.#Context.closePath();
         }
     }
-    #updatePropeties(canvas,width,height){
+    static #updatePropeties(canvas,width,height){
         canvas.id = "BRUSHcanvas";
-        this.#CanvasProperties["id"] = "BRUSHcanvas";
+        BRUSHcanvas.#CanvasProperties["id"] = "BRUSHcanvas";
         canvas.width = width;
         canvas.height = height;
-        this.#CanvasProperties["width"] = width;
-        this.#CanvasProperties["height"] = height;
-        this.#Canvas = canvas;
-        this.#Context = canvas.getContext("2d");
+        BRUSHcanvas.#CanvasProperties["width"] = width;
+        BRUSHcanvas.#CanvasProperties["height"] = height;
+        BRUSHcanvas.#Canvas = canvas;
+        BRUSHcanvas.#Context = canvas.getContext("2d");
     }
-    #fincCanvas(){
+    static #findCanvas(){
         const localCanvas = document.getElementsByTagName("canvas");
         if(localCanvas.length !== 0 ){
             if(localCanvas.length > 1){
@@ -91,4 +101,12 @@ class BRUSHcanvas{
     }
 }
 
+const canvasInit = function(){
+    window.createCanvas = BRUSHcanvas.createCanvas;
+    window.clearCanvas  = BRUSHcanvas.clearCanvas;
+    window.drawShape    = BRUSHcanvas.drawShape;
+}
+export {
+    canvasInit,
+};
 export default BRUSHcanvas;

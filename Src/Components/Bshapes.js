@@ -10,7 +10,7 @@ export class BRUSHshape{
 
 export class BRUSHrect extends BRUSHshape{
     #properties;
-    constructor(width = 25,height = 25,x = 0,y = 0){
+    constructor(width = 25,height = 25,x = 0,y = 0,toFill=true){
         super();
         this.#properties = {};
         const pos = {x,y};
@@ -19,6 +19,7 @@ export class BRUSHrect extends BRUSHshape{
         this.#properties["width"] = width;
         this.#properties["height"] = height;
         this.#properties["name"] = "Rect";
+        this.#properties["toFill"] = toFill;
         if(width !== height){
             console.error(`Invalid size, width and height must be equal, Got ${width} x ${height}`);
         }
@@ -36,7 +37,6 @@ export class BRUSHrect extends BRUSHshape{
     }
 }
 
-
 export class BRUSHtriangle extends BRUSHshape{
     #properties;
     constructor(points = [{x:10,y:10},{x:100,y:150},{x:200,y:10}]){
@@ -47,6 +47,26 @@ export class BRUSHtriangle extends BRUSHshape{
         this.#properties["toFill"] = false;
     }
 
+    get properties(){
+        return this.#properties;
+    }
+}
+
+
+export class BRUSHcircle extends BRUSHshape{
+    #properties;
+    constructor(x = 50,y = 50,r = 10){
+        super();
+        this.#properties = {};
+        const pos = {x,y};
+        this.#properties = pos;
+        this.#properties["name"] = "Circle";
+        this.#properties["r"] = r;              //r - radius
+        this.#properties["toFill"] = false;
+    }
+    setRadius(radius){
+        this.#properties["r"] = radius;
+    }
     get properties(){
         return this.#properties;
     }
