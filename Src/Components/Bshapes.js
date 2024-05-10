@@ -7,7 +7,6 @@ export class BRUSHshape{
     }
   
 }
-
 export class BRUSHrect extends BRUSHshape{
     #properties;
     constructor(width = 25,height = 25,x = 0,y = 0,toFill=true){
