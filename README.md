@@ -1,5 +1,5 @@
 
-# BRUSHjs
+# <img src="logo.svg"></img> BRUSHjs
 
 All in one canvas lib.
 Including `BRUSH.js`
