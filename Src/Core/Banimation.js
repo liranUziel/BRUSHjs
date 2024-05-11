@@ -28,6 +28,7 @@ export class BRUSHanimation{
             }, 1000); 
         }
     }
+
     static #stopLoop() {
         if (BRUSHanimation.#intervalId) {
             clearInterval(BRUSHanimation.#intervalId);

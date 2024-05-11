@@ -1,4 +1,5 @@
-import { BRUSHrect, BRUSHshape } from "../Components/Bshapes.js";
+import { BRUSHrect, BRUSHshape,createShape } from "../Components/Bshapes.js";
+import { BRUSHshitftStack } from "../Components/Utils/BshiftStack.js";
 /**
  * @name: BRUSHcanvas
  * @author: Liran Uziel
@@ -7,10 +8,12 @@ import { BRUSHrect, BRUSHshape } from "../Components/Bshapes.js";
  * 
  * BRUSHcanvas is the only component that interact with the canvas (id = "BRUSHcanvas"). all interaction with the canvas will go throgh this obeject.
  */
-class BRUSHcanvas{
+export class BRUSHcanvas{
     static #Canvas = undefined;
     static #Context = undefined;
-    static #CanvasProperties = {}; 
+    static #CanvasProperties = {};
+    static #CanvasStack = new BRUSHshitftStack(16);
+    
 
     static createCanvas(width = 600,height = 300){
         const localCanvas = BRUSHcanvas.#findCanvas();
@@ -31,6 +34,7 @@ class BRUSHcanvas{
         }
     }
     static drawShape(shape){
+        BRUSHcanvas.#CanvasStack.push(shape);
         if(BRUSHcanvas.#Canvas === undefined){
             throw new Error('No canvas, use BRUSHcanvas.createCanvas()');
         }
@@ -98,15 +102,41 @@ class BRUSHcanvas{
         }else{
             return undefined;
         }
+        
+    }
+    static Init(){
+        window.createCanvas = BRUSHcanvas.createCanvas;
+        window.clearCanvas  = BRUSHcanvas.clearCanvas;
+        window.drawShape    = BRUSHcanvas.drawShape;
+        window.cUndo        = BRUSHcanvas.undo
+        window.createShape  = createShape;
+    }
+    static addCanvasEvenetListener(event,callback)
+    {
+        this.#Canvas.addEventListener(event,callback);
+    }
+    static #getCurrentCanvas(){
+        console.log(BRUSHcanvas.#CanvasStack.peek());
+        // take CurrentCanvas.
+        // if stack index is on top.
+        //      shift array down (poping the first one and moving all the rest).
+        // push currentCanvas.      
+        //
+    }
+    static #setCurrentCanvas(){
+        // take CurrentCanvas from top of the stack.
+        // set currentCanvas.      
+    }
+    
+    static undo(){  
+        //setting up the stack pop
+        const Tshpae = BRUSHcanvas.#CanvasStack.pop();
+        console.log(Tshpae);
+    }
+    static redo(){
+        //setting up the stack push
+  
     }
 }
 
-const canvasInit = function(){
-    window.createCanvas = BRUSHcanvas.createCanvas;
-    window.clearCanvas  = BRUSHcanvas.clearCanvas;
-    window.drawShape    = BRUSHcanvas.drawShape;
-}
-export {
-    canvasInit,
-};
-export default BRUSHcanvas;
+

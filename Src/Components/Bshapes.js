@@ -70,3 +70,9 @@ export class BRUSHcircle extends BRUSHshape{
         return this.#properties;
     }
 }
+
+export const createShape = (type) =>{
+    if(type === "Rect" ){
+        return new BRUSHrect();
+    }
+}
