@@ -1,4 +1,4 @@
-import { BRUSHrect, BRUSHshape,createShape } from "../Components/Bshapes.js";
+import { BRUSHrect, BRUSHshape } from "../Components/Bshapes.js";
 import { BRUSHshitftStack } from "../Components/Utils/BshiftStack.js";
 /**
  * @name: BRUSHcanvas
@@ -43,7 +43,7 @@ export class BRUSHcanvas{
             switch (prop.name) {
                 case "Rect":
                     BRUSHcanvas.#Context.fillStyle = prop.color;
-                    BRUSHcanvas.#Context.fillRect(prop.x,prop.y,prop.width,prop.height);
+                    BRUSHcanvas.#Context.fillRect(prop.pos.x,prop.pos.y,prop.width,prop.height);
                     break;
                 case "Triangle":
                     const points = shape.properties.points;
@@ -109,7 +109,7 @@ export class BRUSHcanvas{
         window.clearCanvas  = BRUSHcanvas.clearCanvas;
         window.drawShape    = BRUSHcanvas.drawShape;
         window.cUndo        = BRUSHcanvas.undo
-        window.createShape  = createShape;
+        window.createShape  = BRUSHshape.createShape;
     }
     static addCanvasEvenetListener(event,callback)
     {

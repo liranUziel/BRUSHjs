@@ -5,6 +5,16 @@ export class BRUSHshape{
     get properties(){
         throw new Error("getter for Properties is not defined");
     }
+    static createShape = (type) =>{
+        switch(type){
+            case "Rect":
+                return new BRUSHrect();
+                break;
+            case "Circle":
+                return new BRUSHcircle();
+                break;
+        }
+    }
   
 }
 export class BRUSHrect extends BRUSHshape{
@@ -13,7 +23,7 @@ export class BRUSHrect extends BRUSHshape{
         super();
         this.#properties = {};
         const pos = {x,y};
-        this.#properties = pos;
+        this.#properties["pos"] = pos;
         this.#properties["color"] = "CornflowerBlue";
         this.#properties["width"] = width;
         this.#properties["height"] = height;
@@ -34,6 +44,10 @@ export class BRUSHrect extends BRUSHshape{
     get properties(){
         return this.#properties;
     }
+    move(dx,dy){
+        this.#properties.pos.x += dx;
+        this.#properties.pos.y += dy;
+    }
 }
 
 export class BRUSHtriangle extends BRUSHshape{
@@ -49,6 +63,7 @@ export class BRUSHtriangle extends BRUSHshape{
     get properties(){
         return this.#properties;
     }
+    
 }
 
 
@@ -71,8 +86,3 @@ export class BRUSHcircle extends BRUSHshape{
     }
 }
 
-export const createShape = (type) =>{
-    if(type === "Rect" ){
-        return new BRUSHrect();
-    }
-}

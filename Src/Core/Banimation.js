@@ -5,6 +5,8 @@ export class BRUSHanimation{
     static #loopCalls = [];
     static #LOOP_NAME = "draw"
     static #intervalId = null;
+    static #InitCalls = [];
+    static #INIT_NAME = "init";
 
     constructor(){
         //Need to setup the preload
@@ -12,7 +14,10 @@ export class BRUSHanimation{
     }
    
     static Init(){
-        BRUSHanimation.#getAllScripts();
+        BRUSHanimation.#getAllScripts().then(()=>{
+            BRUSHanimation.#runInits();
+            BRUSHanimation.#startLoop();
+        });
         window.runLoop = BRUSHanimation.#runLoop;
         window.loopIT = BRUSHanimation.#loopIT;
         window.noLoop = BRUSHanimation.#stopLoop;
@@ -20,12 +25,16 @@ export class BRUSHanimation{
     static #loopIT(){
         BRUSHanimation.#startLoop();;
     }
-
+    static async #runInits(){
+        BRUSHanimation.#InitCalls.forEach(func =>{
+            func();
+        });
+    }
     static #startLoop() {
         if (!BRUSHanimation.#intervalId) {
             BRUSHanimation.#intervalId = setInterval(() => {
                 BRUSHanimation.#runLoop();
-            }, 1000); 
+            }, 10); 
         }
     }
 
@@ -58,8 +67,12 @@ export class BRUSHanimation{
                     code = await response.text();
                 } 
             }
+           
             if(code.includes(BRUSHanimation.#LOOP_NAME)){
                 this.#parseScriptForMyDraw(code,BRUSHanimation.#LOOP_NAME);
+            }
+            if(code.includes(BRUSHanimation.#INIT_NAME)){
+                this.#parseScriptForMyDraw(code,BRUSHanimation.#INIT_NAME);
             }
         }
     }
@@ -71,6 +84,9 @@ export class BRUSHanimation{
             const func = new Function(body);
             if(name == BRUSHanimation.#LOOP_NAME){
                 BRUSHanimation.#loopCalls.push(func);
+            }
+            if(name == BRUSHanimation.#INIT_NAME){
+                BRUSHanimation.#InitCalls.push(func);
             }
                 
         }
